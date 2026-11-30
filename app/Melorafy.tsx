@@ -6,6 +6,7 @@ import { getCoverImageSource } from "./cover";
 import {
   getPlaybackProgress,
   nowPlayingStore,
+  type NowPlayingSnapshot,
   type Track,
 } from "./now-playing";
 
@@ -29,6 +30,7 @@ export type Variant =
   | "terminal-compact";
 
 const BAR_COUNT = 21;
+const noSubscribe = () => () => {};
 const TERMINAL_WAVE_FRAMES = [
   "|/\\ |/\\ |/\\ |/\\ |/\\ |/\\",
   "/\\| /\\| /\\| /\\| /\\| /\\|",
@@ -163,12 +165,19 @@ function TerminalPlayer({
   );
 }
 
-export default function Melorafy({ variant = "paper" }: { variant?: Variant }) {
-  const snapshot = useSyncExternalStore(
-    nowPlayingStore.subscribe,
+export default function Melorafy({
+  variant = "paper",
+  playbackSnapshot,
+}: {
+  variant?: Variant;
+  playbackSnapshot?: NowPlayingSnapshot;
+}) {
+  const storeSnapshot = useSyncExternalStore(
+    playbackSnapshot ? noSubscribe : nowPlayingStore.subscribe,
     nowPlayingStore.getSnapshot,
     nowPlayingStore.getServerSnapshot,
   );
+  const snapshot = playbackSnapshot ?? storeSnapshot;
   const { track, now, error } = snapshot;
   const [palette, setPalette] = useState<React.CSSProperties | undefined>(undefined);
   const [bars, setBars] = useState(makeBars);

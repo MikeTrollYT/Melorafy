@@ -15,7 +15,8 @@
 - Muestra la canción que suena en este momento (título, artista y carátula).
 - Se actualiza solo, sin recargar la página.
 - Incluye estilos Cuaderno, Clásico y Terminal ASCII, también en formato compacto para embeds.
-- En la página principal, muestra letras sincronizadas en un panel lateral (no forma parte del embed).
+- El embed del reproductor informa al sitio contenedor del estado y la pista actual mediante `postMessage` (`now-playing:state` y `now-playing:track`).
+- Muestra letras sincronizadas en un panel lateral y ofrece un embed transparente en `/lyrics-embed`.
 - En `/api/current-lyrics` permite consultar la letra de la canción actual.
 - Comparte las consultas de reproducción entre las vistas y avisa cuando falla la conexión.
 - Puede obtener la reproducción desde Lanyard o Last.fm. Si configuras ambos, Lanyard tiene prioridad y Last.fm queda como respaldo.
@@ -75,6 +76,10 @@
 
 5. Abre [http://localhost:3000](http://localhost:3000).
 
+En la página principal puedes copiar el enlace del reproductor o el del embed de letras. Para insertarlo en una web, usa la URL de letras como `src` de un `iframe`.
+
+Para sincronizar ambos embeds, el reproductor obtiene la letra al detectar una pista nueva y solo entonces actualiza su vista y envía `now-playing:track` con la canción, las líneas de letra y el progreso. El portfolio debe guardar ese paquete y reenviarlo al iframe de letras como `lyrics:track`. El embed de letras avisa al cargar con `lyrics:ready` para que el portfolio le envíe el último paquete, incluso si se abre después. `now-playing:state` se mantiene para indicar si hay reproducción. En modo sincronizado, letras solo pinta el paquete recibido y no consulta reproducción ni letras por su cuenta; si no recibe mensajes del portfolio, conserva el modo autónomo.
+
 ## Scripts disponibles
 
 | Comando         | Qué hace                                  |
@@ -82,7 +87,6 @@
 | `npm run dev`   | Servidor de desarrollo en localhost:3000  |
 | `npm run build` | Genera la versión de producción           |
 | `npm run start` | Arranca la versión de producción          |
-| `npm test`      | Ejecuta las pruebas de estado y estilos   |
 | `npm run lint`  | Revisa el código con ESLint               |
 
 ## Variables de entorno

@@ -1,4 +1,4 @@
-import Melorafy from "../Melorafy";
+import EmbedPlayer from "../EmbedPlayer";
 import { variantFromStyle } from "../variants";
 
 export default async function Embed({
@@ -10,7 +10,7 @@ export default async function Embed({
   const variant = variantFromStyle(style);
   return (
     <div className="embed">
-      <Melorafy variant={variant} />
+      <EmbedPlayer variant={variant} />
     </div>
   );
 }

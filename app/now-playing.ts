@@ -35,6 +35,7 @@ export type NowPlayingSnapshot = {
   track: Track | "idle";
   seen: SeenTrack | null;
   error: string | null;
+  hasLoaded: boolean;
   now: number;
 };
 
@@ -201,6 +202,7 @@ export function createNowPlayingStore({
     track: "idle",
     seen: null,
     error: null,
+    hasLoaded: false,
     now: 0,
   };
   let snapshot = serverSnapshot;
@@ -234,6 +236,7 @@ export function createNowPlayingStore({
         track: playback.track,
         seen: playback.seen,
         error: null,
+        hasLoaded: true,
         now: clock(),
       });
     } catch {

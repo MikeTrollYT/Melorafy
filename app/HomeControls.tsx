@@ -18,18 +18,24 @@ export default function HomeControls({ initialVariant }: { initialVariant: Varia
   const [stylesOpen, setStylesOpen] = useState(false);
   const [embedUrl, setEmbedUrl] = useState("");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const [lyricsEmbedUrl, setLyricsEmbedUrl] = useState("");
+  const [lyricsCopyState, setLyricsCopyState] = useState<"idle" | "copied" | "error">("idle");
   const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lyricsCopyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const url = new URL("/embed", window.location.origin);
     url.searchParams.set("style", variant);
     setEmbedUrl(url.toString());
+    setLyricsEmbedUrl(new URL("/lyrics-embed", window.location.origin).toString());
     setCopyState("idle");
+    setLyricsCopyState("idle");
   }, [variant]);
 
   useEffect(() => {
     return () => {
       if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+      if (lyricsCopyResetTimer.current) clearTimeout(lyricsCopyResetTimer.current);
     };
   }, []);
 
@@ -41,6 +47,17 @@ export default function HomeControls({ initialVariant }: { initialVariant: Varia
       copyResetTimer.current = setTimeout(() => setCopyState("idle"), 2000);
     } catch {
       setCopyState("error");
+    }
+  };
+
+  const copyLyricsEmbedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(lyricsEmbedUrl);
+      setLyricsCopyState("copied");
+      if (lyricsCopyResetTimer.current) clearTimeout(lyricsCopyResetTimer.current);
+      lyricsCopyResetTimer.current = setTimeout(() => setLyricsCopyState("idle"), 2000);
+    } catch {
+      setLyricsCopyState("error");
     }
   };
 
@@ -93,25 +110,46 @@ export default function HomeControls({ initialVariant }: { initialVariant: Varia
         <Melorafy variant={variant} />
       )}
       {!stylesOpen && (
-        <section className="embed-share" aria-label="Enlace del embed">
-          <label htmlFor="embed-url">Enlace del embed</label>
-          <div className="embed-url-row">
-            <input id="embed-url" type="text" value={embedUrl} readOnly />
-            <button
-              type="button"
-              className={`copy-button${copyState === "copied" ? " is-copied" : ""}`}
-              onClick={copyEmbedUrl}
-              disabled={!embedUrl}
-              aria-live="polite"
-            >
-              <span className="copy-label copy-label-default">Copiar</span>
-              <span className="copy-label copy-label-copied">Copiado</span>
-            </button>
-          </div>
-          {copyState === "error" && (
-            <p className="copy-error">No se pudo copiar. Selecciona y copia el enlace manualmente.</p>
-          )}
-        </section>
+        <>
+          <section className="embed-share" aria-label="Enlace del embed">
+            <label htmlFor="embed-url">Enlace del embed</label>
+            <div className="embed-url-row">
+              <input id="embed-url" type="text" value={embedUrl} readOnly />
+              <button
+                type="button"
+                className={`copy-button${copyState === "copied" ? " is-copied" : ""}`}
+                onClick={copyEmbedUrl}
+                disabled={!embedUrl}
+                aria-live="polite"
+              >
+                <span className="copy-label copy-label-default">Copiar</span>
+                <span className="copy-label copy-label-copied">Copiado</span>
+              </button>
+            </div>
+            {copyState === "error" && (
+              <p className="copy-error">No se pudo copiar. Selecciona y copia el enlace manualmente.</p>
+            )}
+          </section>
+          <section className="embed-share" aria-label="Enlace del embed de letras">
+            <label htmlFor="lyrics-embed-url">Enlace del embed de letras</label>
+            <div className="embed-url-row">
+              <input id="lyrics-embed-url" type="text" value={lyricsEmbedUrl} readOnly />
+              <button
+                type="button"
+                className={`copy-button${lyricsCopyState === "copied" ? " is-copied" : ""}`}
+                onClick={copyLyricsEmbedUrl}
+                disabled={!lyricsEmbedUrl}
+                aria-live="polite"
+              >
+                <span className="copy-label copy-label-default">Copiar</span>
+                <span className="copy-label copy-label-copied">Copiado</span>
+              </button>
+            </div>
+            {lyricsCopyState === "error" && (
+              <p className="copy-error">No se pudo copiar. Selecciona y copia el enlace manualmente.</p>
+            )}
+          </section>
+        </>
       )}
     </>
   );

@@ -66,14 +66,17 @@ export default function VersionNotes({ version }: { version: string }) {
             </header>
             <ul className="version-changes">
               <li>
-                Lanyard prioritario y Last.fm de respaldo; `/api/now-playing`
-                indica la fuente con `from`.
+                Sincronización del reproductor y las letras: la pista solo se
+                actualiza cuando sus letras están listas.
               </li>
               <li>
-                Letras sincronizadas con LRCLIB en el panel lateral y mediante
-                `/api/lyrics`, con desfase ajustable.
+                El reproductor envía canción, letras y progreso en un solo
+                evento para actualizar ambos embeds coordinadamente.
               </li>
-              <li>Portadas de Spotify cargadas directamente desde su URL.</li>
+              <li>
+                El embed de letras recibe el paquete del portfolio y conserva
+                el modo autónomo si no hay sincronización externa.
+              </li>
             </ul>
           </section>
         </>

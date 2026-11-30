@@ -6,75 +6,16 @@ import {
   nowPlayingStore,
   type Track,
 } from "./now-playing";
-import { findActiveLyricIndex, type LyricLine } from "./lyrics";
-
-type LyricsState = {
-  trackId: string | null;
-  status: "idle" | "loading" | "ready" | "empty" | "error";
-  lines: LyricLine[];
-};
-
-const EMPTY_STATE: LyricsState = {
-  trackId: null,
-  status: "idle",
-  lines: [],
-};
+import { findActiveLyricIndex } from "./lyrics";
+import {
+  EMPTY_LYRICS_STATE,
+  requestLyrics,
+  trackKey,
+  type LyricsState,
+} from "./lyrics-client";
 
 function isTrack(track: Track | "idle"): track is Track {
   return track !== "idle";
-}
-
-function trackKey(track: Track) {
-  return track.trackId ?? `${track.artist}|${track.title}`;
-}
-
-function isLyricLine(value: unknown): value is LyricLine {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "timeMs" in value &&
-    typeof value.timeMs === "number" &&
-    Number.isFinite(value.timeMs) &&
-    "text" in value &&
-    typeof value.text === "string"
-  );
-}
-
-async function requestLyrics(track: Track): Promise<LyricsState> {
-  const params = new URLSearchParams({
-    track_name: track.title ?? "",
-    artist_name: track.artist ?? "",
-    album_name: track.album ?? "",
-  });
-  if (track.durationMs && track.durationMs > 0) {
-    params.set("duration", String(Math.round(track.durationMs / 1000)));
-  }
-
-  try {
-    const response = await fetch(`/api/lyrics?${params.toString()}`, {
-      cache: "no-store",
-    });
-    const value: unknown = await response.json();
-    if (!response.ok || typeof value !== "object" || value === null) {
-      throw new Error("No se pudieron obtener las letras");
-    }
-
-    if ("empty" in value && value.empty === true) {
-      return { trackId: trackKey(track), status: "empty", lines: [] };
-    }
-
-    const lines =
-      "lyrics" in value && Array.isArray(value.lyrics)
-        ? value.lyrics.filter(isLyricLine)
-        : [];
-    return {
-      trackId: trackKey(track),
-      status: lines.length > 0 ? "ready" : "empty",
-      lines,
-    };
-  } catch {
-    return { trackId: trackKey(track), status: "error", lines: [] };
-  }
 }
 
 export default function LyricsDrawer() {
@@ -96,13 +37,13 @@ export default function LyricsDrawer() {
   const activeLineRef = useRef<HTMLParagraphElement>(null);
   const [hasOpened, setHasOpened] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [lyrics, setLyrics] = useState<LyricsState>(EMPTY_STATE);
+  const [lyrics, setLyrics] = useState<LyricsState>(EMPTY_LYRICS_STATE);
   const [clock, setClock] = useState(0);
 
   useEffect(() => {
     if (!hasOpened || !lyricsTrackId) {
       if (!lyricsTrackId) requestRef.current = null;
-      setLyrics(EMPTY_STATE);
+      setLyrics(EMPTY_LYRICS_STATE);
       return;
     }
 
@@ -146,7 +87,8 @@ export default function LyricsDrawer() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
 
-  const activeLyrics = lyrics.trackId === lyricsTrackId ? lyrics : EMPTY_STATE;
+  const activeLyrics =
+    lyrics.trackId === lyricsTrackId ? lyrics : EMPTY_LYRICS_STATE;
   const progress =
     playingTrack && clock > 0
       ? getPlaybackProgress(playingTrack, snapshot.seen, clock)
