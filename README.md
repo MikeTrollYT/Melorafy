@@ -16,6 +16,7 @@
 - Se actualiza solo, sin recargar la página.
 - Incluye estilos Cuaderno, Clásico y Terminal ASCII, también en formato compacto para embeds.
 - En la página principal, muestra letras sincronizadas en un panel lateral (no forma parte del embed).
+- En `/api/current-lyrics` permite consultar la letra de la canción actual.
 - Comparte las consultas de reproducción entre las vistas y avisa cuando falla la conexión.
 - Puede obtener la reproducción desde Lanyard o Last.fm. Si configuras ambos, Lanyard tiene prioridad y Last.fm queda como respaldo.
 
