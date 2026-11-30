@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { extractPalette } from "./palette";
+import { getCoverImageSource } from "./cover";
 import {
   getPlaybackProgress,
   nowPlayingStore,
@@ -292,7 +293,7 @@ export default function Melorafy({ variant = "paper" }: { variant?: Variant }) {
     );
   }
 
-  const art = track.cover ? proxy(track.cover) : null;
+  const art = track.cover ? getCoverImageSource(track.cover) : null;
 
   if (isCompact) {
     return (

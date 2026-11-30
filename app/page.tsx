@@ -1,5 +1,7 @@
 import HomeControls from "./HomeControls";
+import VersionNotes from "./VersionNotes";
 import { variantFromStyle } from "./variants";
+import packageInfo from "../package.json";
 
 export default async function Home({
   searchParams,
@@ -23,6 +25,8 @@ export default async function Home({
           <a href="http://miketrollyt.github.io/JC" target="_blank" rel="noreferrer">
             JC
           </a>
+          {" - "}
+          <VersionNotes version={packageInfo.version} />
         </footer>
       </div>
     </main>

@@ -1,5 +1,7 @@
 @import "./styles/player-paper.css";
 @import "./styles/player-classic.css";
+@import "./styles/lyrics.css";
+@import "./styles/version-notes.css";
 
 :root {
   --color-coal: #161512;

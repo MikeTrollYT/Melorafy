@@ -7,6 +7,7 @@ const ALLOWED = [
   "lastfm.freetls.fastly.net",
   "last.fm",
   "mzstatic.com",
+  "i.scdn.co",
 ];
 
 export async function GET(req: Request) {

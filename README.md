@@ -15,20 +15,24 @@
 - Muestra la canción que suena en este momento (título, artista y carátula).
 - Se actualiza solo, sin recargar la página.
 - Incluye estilos Cuaderno, Clásico y Terminal ASCII, también en formato compacto para embeds.
+- En la página principal, muestra letras sincronizadas en un panel lateral (no forma parte del embed).
 - Comparte las consultas de reproducción entre las vistas y avisa cuando falla la conexión.
-- Funciona con tus scrobbles de Last.fm, así que Spotify solo tiene que estar conectado a tu cuenta de Last.fm.
+- Puede obtener la reproducción desde Lanyard o Last.fm. Si configuras ambos, Lanyard tiene prioridad y Last.fm queda como respaldo.
 
 ## Tecnologías
 
 - [Next.js](https://nextjs.org/)
+- [Lanyard API](https://api.lanyard.rest/)
 - [Last.fm API](https://www.last.fm/api)
+- [LRCLIB](https://lrclib.net/) para letras sincronizadas
 - [Vercel](https://vercel.com/) para el despliegue
 
 ## Requisitos
 
 - Node.js 20.9 o superior
-- Una cuenta de Last.fm con Spotify conectado (Ajustes > Aplicaciones)
-- Una API key de Last.fm: [crear una aquí](https://www.last.fm/api/account/create)
+- Elige una fuente de reproducción:
+  - **Lanyard:** una cuenta de Discord, unirse al [servidor de Lanyard](https://discord.com/invite/lanyard) y mantener Discord abierto mientras se use la integración.
+  - **Last.fm:** una cuenta de Last.fm con Spotify conectado (Ajustes > Aplicaciones) y una [API key de Last.fm](https://www.last.fm/api/account/create).
 
 ## Instalación en local
 
@@ -45,16 +49,22 @@
    npm install
    ```
 
-3. Copia el archivo de ejemplo de variables de entorno y rellénalo:
+3. Copia el archivo de ejemplo y configura Lanyard, Last.fm o ambos:
 
    ```bash
    cp .env.example .env.local
    ```
 
    ```env
+   # Opción 1: Lanyard
+   LANYARD_USER_ID=tu_id_de_discord
+
+   # Opción 2: Last.fm
    LASTFM_API_KEY=tu_api_key
    LASTFM_USER=tu_usuario_de_lastfm
    ```
+
+   `LANYARD_USER_ID` es tu ID de Discord. Para que Lanyard pueda consultar tu estado de Spotify, debes estar en el [servidor de Lanyard](https://discord.com/invite/lanyard) y mantener Discord abierto. Si configuras también Last.fm, se usa como respaldo cuando Lanyard falla o no detecta que estás escuchando Spotify. Si configuras solo una fuente, se usa esa.
 
 4. Arranca el servidor de desarrollo:
 
@@ -78,14 +88,15 @@
 
 | Variable         | Descripción                        |
 | ---------------- | ---------------------------------- |
-| `LASTFM_API_KEY` | Tu API key de Last.fm              |
-| `LASTFM_USER`    | Tu nombre de usuario en Last.fm    |
+| `LANYARD_USER_ID` | ID de Discord. Requiere estar en el servidor de Lanyard y mantener Discord abierto. |
+| `LASTFM_API_KEY` | API key de Last.fm. Necesaria si eliges Last.fm o quieres usarlo como respaldo. |
+| `LASTFM_USER`    | Nombre de usuario de Last.fm. Necesario junto con `LASTFM_API_KEY`. |
 
 ## Despliegue en Vercel
 
 1. Sube el proyecto a GitHub.
 2. Impórtalo en [vercel.com/new](https://vercel.com/new).
-3. En **Settings > Environment Variables** añade `LASTFM_API_KEY` y `LASTFM_USER`.
+3. En **Settings > Environment Variables** añade las variables de Lanyard, Last.fm o ambas. Lanyard requiere que estés en su servidor de Discord y mantengas Discord abierto; si configuras ambos, Last.fm será el respaldo de Lanyard.
 4. Despliega. Cada `git push` a la rama principal se desplegará automáticamente.
 
 ## Licencia

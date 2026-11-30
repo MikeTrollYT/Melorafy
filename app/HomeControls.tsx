@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Melorafy, { type Variant } from "./Melorafy";
+import LyricsDrawer from "./LyricsDrawer";
 
 const styleOptions: Array<{ value: Variant; label: string }> = [
   { value: "paper", label: "Cuaderno completo" },
@@ -62,6 +63,7 @@ export default function HomeControls({ initialVariant }: { initialVariant: Varia
           </span>
           <span>Estilos</span>
         </button>
+        <LyricsDrawer />
       </div>
       {stylesOpen ? (
         <section id="player-styles" className="style-gallery" aria-label="Previsualizaciones de estilos">

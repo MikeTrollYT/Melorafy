@@ -1,8 +1,10 @@
 export type Track = {
+  trackId?: string;
   isPlaying?: boolean;
   empty?: boolean;
   title?: string;
   artist?: string;
+  album?: string;
   cover?: string | null;
   durationMs?: number | null;
   startedAt?: number | null;
@@ -55,9 +57,11 @@ function parseTrackResponse(response: Response, value: unknown): Track {
   if (value.empty === true) return { empty: true };
 
   if (
+    (value.trackId !== undefined && typeof value.trackId !== "string") ||
     typeof value.isPlaying !== "boolean" ||
     typeof value.title !== "string" ||
     typeof value.artist !== "string" ||
+    (value.album !== undefined && typeof value.album !== "string") ||
     (value.cover !== undefined &&
       value.cover !== null &&
       typeof value.cover !== "string") ||
@@ -72,9 +76,11 @@ function parseTrackResponse(response: Response, value: unknown): Track {
   }
 
   return {
+    trackId: value.trackId,
     isPlaying: value.isPlaying,
     title: value.title,
     artist: value.artist,
+    album: value.album,
     cover: value.cover,
     durationMs: value.durationMs,
     startedAt: value.startedAt,
@@ -136,7 +142,15 @@ export function updatePlayback(
     };
   }
 
-  return { ...state, left, notPlayingSince };
+  return {
+    ...state,
+    track:
+      state.track === "idle"
+        ? "idle"
+        : { ...state.track, isPlaying: false },
+    left,
+    notPlayingSince,
+  };
 }
 
 export function getPlaybackProgress(
