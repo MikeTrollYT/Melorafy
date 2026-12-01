@@ -9,6 +9,10 @@ const styleOptions: Array<{ value: Variant; label: string }> = [
   { value: "paper-compact", label: "Cuaderno compacto" },
   { value: "classic", label: "Clásico completo" },
   { value: "classic-compact", label: "Clásico compacto" },
+  { value: "cassette", label: "Casete transparente completo" },
+  { value: "cassette-compact", label: "Casete transparente compacto" },
+  { value: "vinyl", label: "Vinilo completo" },
+  { value: "vinyl-compact", label: "Vinilo compacto" },
   { value: "terminal", label: "Terminal ASCII" },
   { value: "terminal-compact", label: "Terminal ASCII compacto" },
 ];

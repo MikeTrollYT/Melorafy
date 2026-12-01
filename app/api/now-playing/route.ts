@@ -67,17 +67,20 @@ async function getLanyardTrack(userId: string): Promise<TrackResponse | null> {
   }
 
   const data = payload.data;
-  const spotify = isRecord(data) ? data.spotify : null;
+  if (!isRecord(data) || typeof data.listening_to_spotify !== "boolean") {
+    throw new Error("Lanyard devolvió una respuesta no válida");
+  }
+  if (!data.listening_to_spotify) return null;
+
+  const spotify = data.spotify;
   if (
-    !isRecord(data) ||
-    data.listening_to_spotify !== true ||
     !isRecord(spotify) ||
     typeof spotify.song !== "string" ||
     !spotify.song ||
     typeof spotify.artist !== "string" ||
     !spotify.artist
   ) {
-    return null;
+    throw new Error("Lanyard devolvió una canción no válida");
   }
 
   const timestamps = isRecord(spotify.timestamps) ? spotify.timestamps : null;
@@ -232,13 +235,19 @@ export async function GET() {
     );
   }
 
-  let lanyardFailed = false;
+  let lanyardIdle = false;
   if (LANYARD_USER_ID) {
     try {
       const track = await getLanyardTrack(LANYARD_USER_ID);
       if (track) return Response.json(track, { headers: playbackHeaders });
+      lanyardIdle = true;
     } catch {
-      lanyardFailed = true;
+      if (!lastFmEnabled) {
+        return Response.json(
+          { error: "No se pudo conectar con Lanyard", from: "Lanyard" },
+          { status: 502 },
+        );
+      }
     }
   }
 
@@ -247,28 +256,20 @@ export async function GET() {
       const track = await getLastFmTrack(LASTFM_API_KEY, LASTFM_USER);
       return Response.json(track, { headers: playbackHeaders });
     } catch {
-      return Response.json(
-        {
-          error: "No se pudo obtener la reproducción de Last.fm",
-          from: "Last.fm",
-        },
-        { status: 502 },
-      );
+      if (!lanyardIdle) {
+        return Response.json(
+          { error: "No se pudo obtener la reproducción de Last.fm", from: "Last.fm" },
+          { status: 502 },
+        );
+      }
     }
-  }
-
-  if (lanyardFailed) {
-    return Response.json(
-      { error: "No se pudo conectar con Lanyard", from: "Lanyard" },
-      { status: 502 },
-    );
   }
 
   return Response.json(
     {
       empty: true,
       reason: "No hay ninguna canción de Spotify reproduciéndose",
-      from: lanyardEnabled ? "Lanyard" : "Last.fm",
+      from: "Lanyard",
     },
     { headers: playbackHeaders },
   );

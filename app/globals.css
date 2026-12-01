@@ -1,3 +1,5 @@
+@import "./styles/player-cassette.css";
+@import "./styles/player-vinyl.css";
 @import "./styles/player-paper.css";
 @import "./styles/player-classic.css";
 @import "./styles/lyrics.css";

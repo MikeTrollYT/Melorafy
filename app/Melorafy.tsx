@@ -26,6 +26,10 @@ export type Variant =
   | "paper-compact"
   | "classic"
   | "classic-compact"
+  | "cassette"
+  | "cassette-compact"
+  | "vinyl"
+  | "vinyl-compact"
   | "terminal"
   | "terminal-compact";
 
@@ -223,6 +227,67 @@ export default function Melorafy({
   const theme = variant.startsWith("classic") ? "classic" : "paper";
   const progress = getPlaybackProgress(track, snapshot.seen, now);
   const { durationMs: dur, elapsedMs: elapsed, percent: pct, reliable } = progress;
+
+  if (variant === "cassette" || variant === "cassette-compact") {
+    const current = track === "idle" ? null : track;
+    const fraction = reliable ? pct / 100 : 0.5;
+    // Wound tape area changes linearly with playback, while its radius does not.
+    const tapeRadius = (amount: number) => Math.sqrt(0.16 + 0.84 * amount);
+    return (
+      <section className="np cassette" data-compact={variant === "cassette-compact"}
+        data-playing={current?.isPlaying === true} aria-label="Casete transparente">
+        <div className="cassette-shell">
+          <div className="cassette-label">
+            {current?.cover && <img src={getCoverImageSource(current.cover)} alt="" />}
+            <div className="cassette-caption">
+              <strong>{current?.title || "Sin reproducción"}</strong>
+              <span>{current?.artist || "No estoy escuchando nada"}</span>
+            </div>
+            {reliable && <time className="cassette-counter">{fmt(elapsed)}</time>}
+          </div>
+          <div className="cassette-window" aria-hidden="true">
+            {[1 - fraction, fraction].map((amount, index) => (
+              <div className="cassette-reel" key={index}>
+                <i className="cassette-winding" style={{ transform: `scale(${tapeRadius(amount)})` }} />
+                <i className="cassette-hub" />
+              </div>
+            ))}
+          </div>
+          <div className="cassette-base" aria-hidden="true" />
+        </div>
+      </section>
+    );
+  }
+
+  if (variant === "vinyl" || variant === "vinyl-compact") {
+    const current = track === "idle" ? null : track;
+    const compact = variant === "vinyl-compact";
+    return (
+      <section className={`np vinyl${compact ? " vinyl-mini" : ""}`} style={palette}
+        data-playing={current?.isPlaying === true} aria-label="Reproductor de vinilo">
+        <div className="vinyl-deck">
+          <div className="vinyl-platter" aria-hidden="true">
+            <div className="vinyl-disc">
+              {current?.cover && <img src={getCoverImageSource(current.cover)} alt="" />}
+              <span className="vinyl-label" />
+            </div>
+            <span className="vinyl-arm" />
+          </div>
+          <div className="vinyl-info">
+            <strong>{current?.title || "Sin reproducción"}</strong>
+            <span>{current?.artist || "No estoy escuchando nada"}</span>
+            {reliable && current && (
+              <div className="vinyl-progress">
+                <time>{fmt(elapsed)}</time>
+                <progress value={pct} max={100} aria-label="Progreso de la canción" />
+                <time>{fmt(dur)}</time>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (variant.startsWith("terminal")) {
     return (

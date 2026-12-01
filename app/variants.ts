@@ -10,6 +10,11 @@ export function variantFromStyle(style?: string): Variant {
       return "classic-compact";
     case "paper-compact":
       return "paper-compact";
+    case "cassette":
+    case "cassette-compact":
+    case "vinyl":
+    case "vinyl-compact":
+      return style;
     case "terminal":
       return "terminal";
     case "terminal-compact":

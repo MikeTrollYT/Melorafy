@@ -65,18 +65,9 @@ export default function VersionNotes({ version }: { version: string }) {
               </button>
             </header>
             <ul className="version-changes">
-              <li>
-                Sincronización del reproductor y las letras: la pista solo se
-                actualiza cuando sus letras están listas.
-              </li>
-              <li>
-                El reproductor envía canción, letras y progreso en un solo
-                evento para actualizar ambos embeds coordinadamente.
-              </li>
-              <li>
-                El embed de letras recibe el paquete del portfolio y conserva
-                el modo autónomo si no hay sincronización externa.
-              </li>
+              <li><strong>Vinilo.</strong> Tocadiscos con la portada impresa en el disco, que gira al sonar la música. Disponible en versión completa y compacta.</li>
+              <li><strong>Casete transparente.</strong> Dos carretes giratorios muestran cómo pasa la cinta de uno a otro. Disponible en versión completa y compacta.</li>
+              <li><strong>Estado sin reproducción.</strong> Si Lanyard confirma que no hay música, el reproductor muestra «Sin reproducción» aunque Last.fm falle.</li>
             </ul>
           </section>
         </>
