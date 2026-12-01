@@ -1,0 +1,40 @@
+[project]
+site_name = "Melorafy"
+site_description = "Muestra lo que escuchas y comparte el reproductor y sus letras en tu web."
+docs_dir = "docs"
+extra_css = ["assets/tarjetas.css"]
+repo_url = "https://github.com/miketrollyt/melorafy"
+repo_name = "Melorafy en GitHub"
+nav = [
+  { "Inicio" = "index.md" },
+  { "Primeros pasos" = [
+    { "Instalar Melorafy" = "instalacion.md" },
+    { "Conectar una cuenta" = "fuentes.md" },
+    { "Publicar en Vercel" = "publicar.md" }
+  ] },
+  { "Usar Melorafy" = [
+    { "Reproductor y letras" = "reproductor.md" },
+    { "Insertar en una web" = "integracion.md" },
+    { "Resolver problemas" = "ayuda.md" }
+  ] }
+]
+
+[project.theme]
+language = "es"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+features = ["navigation.tabs", "navigation.footer", "content.code.copy"]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "teal"
+accent = "teal"
+toggle.icon = "lucide/moon"
+toggle.name = "Cambiar al tema oscuro"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "teal"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Cambiar al tema claro"

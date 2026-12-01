@@ -8,3 +8,4 @@ next-env.d.ts
 *.tsbuildinfo
 .tsupgrader/runtime-validation/standalone-result.json
 *.tsbuildinfo
+/site/

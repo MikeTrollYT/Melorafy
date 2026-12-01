@@ -10,6 +10,10 @@
 
 **Demo:** [melorafy.vercel.app](https://melorafy.vercel.app)
 
+## Documentación
+
+Consulta la [guía de Melorafy](https://miketrollyt.github.io/Melorafy). Para verla con su navegación e iconos, instala Zensical con `python -m pip install zensical` y ejecuta `zensical serve` desde la raíz del proyecto. Abre la dirección que indique la terminal.
+
 ## Qué hace
 
 - Muestra la canción que suena en este momento (título, artista y carátula).
